@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/supabase/server";
-import { signOut } from "./(conta)/actions";
 import { FormMessage } from "@/components/FormMessage";
 
 // Página feita na hora para cada pessoa (depende do login).
@@ -40,11 +39,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <Link href="/tv" className="btn btn-secondary">
         Abrir a tela da TV
       </Link>
-      <form action={signOut} className="link-row">
-        <button type="submit" className="link-button">
-          Sair da conta
-        </button>
-      </form>
+      <p className="link-row">
+        <Link href="/conta" className="link-button">
+          Ver minha conta
+        </Link>
+      </p>
     </main>
   );
 }

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Páginas que exigem login. */
-const PROTECTED = ["/tv", "/festa"];
+const PROTECTED = ["/tv", "/festa", "/conta"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

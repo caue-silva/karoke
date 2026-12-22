@@ -1,11 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorMessage } from "@/lib/auth-messages";
+import { partyErrorMessage } from "@/lib/party/errors";
 
-export type FormState = { error?: string; ok?: string; email?: string; name?: string };
+export type FormState = { error?: string; ok?: string; email?: string; name?: string; news?: boolean };
 
 const MIN_PASSWORD = 6;
 
@@ -43,10 +45,11 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const name = text(formData, "name").slice(0, 40);
   const email = text(formData, "email");
   const password = String(formData.get("password") ?? "");
-  if (!name) return { error: "Escreva seu nome para todo mundo saber quem está cantando.", name, email };
-  if (!email) return { error: "Escreva seu e-mail para criar a conta.", name, email };
+  const news = formData.get("news") === "yes";
+  if (!name) return { error: "Escreva seu nome para todo mundo saber quem está cantando.", name, email, news };
+  if (!email) return { error: "Escreva seu e-mail para criar a conta.", name, email, news };
   if (password.length < MIN_PASSWORD) {
-    return { error: authErrorMessage("weak_password"), name, email };
+    return { error: authErrorMessage("weak_password"), name, email, news };
   }
 
   const supabase = await createClient();
@@ -54,15 +57,16 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     email,
     password,
     options: {
-      data: { name },
+      // O banco guarda a autorização e a data quando "news" vale "yes".
+      data: { name, news: news ? "yes" : "no" },
       emailRedirectTo: `${await siteOrigin()}/auth/confirm?next=/`,
     },
   });
-  if (error) return { error: authErrorMessage(error.code), name, email };
+  if (error) return { error: authErrorMessage(error.code), name, email, news };
 
   // Com confirmação de e-mail ligada, um e-mail repetido volta "sem identidades".
   if (data.user && data.user.identities?.length === 0) {
-    return { error: authErrorMessage("user_already_exists"), name, email };
+    return { error: authErrorMessage("user_already_exists"), name, email, news };
   }
   if (data.session) redirect(safeNext(text(formData, "next")));
 
@@ -70,6 +74,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     ok: "Conta criada! Abra seu e-mail e toque no link de confirmação. Depois volte aqui e entre.",
     name,
     email,
+    news,
   };
 }
 
@@ -99,6 +104,18 @@ export async function updatePassword(_prev: FormState, formData: FormData): Prom
     return { error: authErrorMessage(error.code) };
   }
   redirect("/?senha=ok");
+}
+
+/** "Minha conta": aceitar ou parar de receber novidades por e-mail. */
+export async function setNews(_prev: FormState, formData: FormData): Promise<FormState> {
+  const accept = formData.get("accept") === "yes";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_news", { p_accept: accept });
+  if (error) return { error: partyErrorMessage(error) };
+  revalidatePath("/conta");
+  return {
+    ok: accept ? "Pronto! Você vai receber novidades por e-mail." : "Pronto! Você não vai mais receber novidades.",
+  };
 }
 
 export async function signOut() {

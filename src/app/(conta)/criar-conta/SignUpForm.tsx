@@ -52,6 +52,13 @@ export function SignUpForm({ next }: { next: string }) {
         />
       </div>
       <PasswordField label="Crie uma senha" autoComplete="new-password" hint="Pelo menos 6 letras ou números." />
+      <div className="field">
+        <label className="check">
+          <input type="checkbox" name="news" value="yes" defaultChecked={state.news ?? false} />
+          Quero receber novidades por e-mail
+        </label>
+        <p className="hint">Você escolhe. Dá para parar quando quiser, em &quot;Minha conta&quot;.</p>
+      </div>
       <SubmitButton waiting="Criando...">Criar minha conta</SubmitButton>
       <Link href={`/entrar?next=${encodeURIComponent(next)}`} className="btn btn-secondary">
         Já tenho conta
