@@ -165,6 +165,11 @@ function TvParty({
     [supabase, current, refresh, showNotice],
   );
 
+  // Fila vazia: a próxima música que alguém escolher volta a ter a contagem.
+  useEffect(() => {
+    if (view === "idle") skipCountdown.current = false;
+  }, [view]);
+
   // Entre músicas: contagem de 10 segundos e começa a próxima sozinha.
   useEffect(() => {
     if (view !== "between") return;
@@ -356,7 +361,7 @@ function TvParty({
         {offlineBox}
         {noticeBox}
         <section className="tv-between-main">
-          <h1>{lastSinger ? `Muito bem, ${lastSinger}!` : "Vai começar!"}</h1>
+          <h1>Vai começar!</h1>
           {upNext && (
             <p className="tv-big">
               Próximo: <strong className="hl">{upNext.singer_name}</strong> – {songLabel(upNext)}
