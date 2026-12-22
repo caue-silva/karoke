@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "catalog-sync": {
+      "schedule": "30 5 * * *",
+      "timezone": "America/Sao_Paulo",
+      "path": "/api/cron/catalog",
+      "requestMethod": "GET"
+    }
+  }
+}
